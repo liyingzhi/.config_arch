@@ -140,7 +140,7 @@ hl.bind(chord(sub1Mod, "mouse:273"), hl.dsp.window.resize(), { mouse = true })
 bind_mods({ mainMod, sub1Mod }, "M", hl.dsp.layout("swapwithmaster master ignoremaster"))
 
 -- Resize submap
-bind_mods({ mainMod, sub2Mod }, "SHIFT + R", hl.dsp.submap("resize"))
+bind_mods({ mainMod }, "SHIFT + R", hl.dsp.submap("resize"))
 
 hl.define_submap("resize", function()
 	local deltas = {
