@@ -147,6 +147,15 @@ hl.window_rule({
     workspace = "9",
 })
 
+-- Ghost Downloader : workspace 9
+hl.window_rule({
+    name  = "Ghost Downloader",
+    match = { title = "Ghost Downloader" },
+
+    focus_on_activate = true,
+    workspace = "9",
+})
+
 -- no effects rendering for wechat floating window
 hl.window_rule({
     name  = "wechat-floating-no-effect",
