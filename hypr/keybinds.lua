@@ -4,7 +4,8 @@ local sub2Mod = "CTRL" -- tertiary modifier
 
 local menu = "rofi -show combi -combi-modes window,drun,run,filebrowser -modes combi -matching fuzzy"
 local menu_windows = "rofi -show window -matching fuzzy"
-local terminal = "kitty"
+-- local terminal = "kitty"
+local terminal = "ghostty"
 local browser = "firefox"
 local filemanager = "thunar" -- dolphin, thunar
 
@@ -20,17 +21,26 @@ end
 
 --- Focus an existing window by class (case-insensitive match), or launch command.
 --- `match_class` is compared case-insensitively to client class;
---- `focus_class` is the Hyprland class selector used when focusing.
+--- `match_mode` controls class matching: `"exact"` (default, equality) or
+--- `"contains"` (substring match, e.g. `ghostty` matches `com.mitchellh.ghostty`).
 --- When multiple windows match, cycles through them in order; each press
 --- focuses the next matching window.
-local function focus_or_raise(match_class, focus_class, command)
+local function focus_or_raise(match_class, command, match_mode)
+	match_mode = match_mode or "exact"
 	local needle = string.lower(match_class)
 	local last_index = 0
 	return function()
 		local windows = hl.get_windows()
 		local matches = {}
 		for i, w in ipairs(windows) do
-			if string.lower(w.class) == needle then
+			local class = string.lower(w.class or "")
+			local matched
+			if match_mode == "contains" then
+				matched = string.find(class, needle, 1, true) ~= nil
+			else
+				matched = class == needle
+			end
+			if matched then
 				table.insert(matches, i)
 			end
 		end
@@ -71,16 +81,16 @@ hl.bind(chord(sub1Mod, "L"), hl.dsp.exec_cmd("hyprlock"))
 hl.bind(chord(mainMod, "SPACE"), hl.dsp.exec_cmd(menu))
 hl.bind(chord(sub1Mod, "W"), hl.dsp.exec_cmd(menu_windows))
 
-hl.bind(chord(mainMod, "CTRL + E"), focus_or_raise("emacs", "[Ee]macs", "emacs"))
+hl.bind(chord(mainMod, "CTRL + E"), focus_or_raise("emacs", "emacs"))
 hl.bind(
 	chord(mainMod, "CTRL + S"),
-	focus_or_raise("org.localsend.localsend_app", "org.localsend.localsend_app", "localsend")
+	focus_or_raise("org.localsend.localsend_app", "localsend")
 )
-hl.bind(chord(mainMod, "CTRL + I"), focus_or_raise("emacs", "[Ee]macs", "igcemacs"))
-hl.bind(chord(mainMod, "CTRL + K"), focus_or_raise(terminal, terminal, terminal))
+hl.bind(chord(mainMod, "CTRL + I"), focus_or_raise("emacs", "igcemacs"))
+hl.bind(chord(mainMod, "CTRL + K"), focus_or_raise(terminal, terminal, "contains"))
 hl.bind(chord(mainMod, "CTRL + T"), hl.dsp.exec_cmd(terminal))
-hl.bind(chord(mainMod, "CTRL + F"), focus_or_raise(browser, browser, browser))
-hl.bind(chord(mainMod, "CTRL + N"), focus_or_raise(filemanager, "[Tt]hunar", filemanager))
+hl.bind(chord(mainMod, "CTRL + F"), focus_or_raise(browser, browser))
+hl.bind(chord(mainMod, "CTRL + N"), focus_or_raise(filemanager, filemanager))
 hl.bind(chord(mainMod, "SHIFT + T"), hl.dsp.exec_cmd(terminal .. " btop"))
 
 -- Window management
